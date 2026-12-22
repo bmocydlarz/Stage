@@ -33,6 +33,7 @@ let configLoaded = false;
 let openUrl = null;
 const letters = {};       // url -> { text, state }
 const filters = { text: '', zone: '', source: '' };
+let sortOrder = localStorage.getItem('tri') === 'desc' ? 'desc' : 'asc';
 
 // ===== OUTILS =====
 const $ = id => document.getElementById(id);
@@ -208,10 +209,16 @@ $('filters').addEventListener('input', () => {
     filters.source = $('f-source').value;
     renderOffers();
 });
+$('f-sort').value = sortOrder;
+$('f-sort').addEventListener('change', () => {
+    sortOrder = $('f-sort').value;
+    localStorage.setItem('tri', sortOrder);
+    renderOffers();
+});
 $('filters').addEventListener('submit', e => e.preventDefault());
 $('filters').addEventListener('reset', () => {
     Object.assign(filters, { text: '', zone: '', source: '' });
-    setTimeout(() => { renderOffers(); $('f-text').focus(); });
+    setTimeout(() => { $('f-sort').value = sortOrder; renderOffers(); $('f-text').focus(); });
 });
 
 function visibleOffers() {
@@ -220,7 +227,15 @@ function visibleOffers() {
         !['hidden', 'accepted'].includes(statuses[j.job_url]) &&
         (!filters.zone || zoneOf(j) === filters.zone) &&
         (!filters.source || clean(j.site) === filters.source) &&
-        (!text || fold(`${j.title} ${j.company}`).includes(text)));
+        (!text || fold(`${j.title} ${j.company}`).includes(text)))
+        .sort(byDate);
+}
+
+// Tri par date de publication. Les offres sans date restent à la fin dans les deux sens.
+function byDate(a, b) {
+    const [x, y] = [a, b].map(j => Date.parse(clean(j.date_posted)));
+    if (isNaN(x) || isNaN(y)) return isNaN(x) - isNaN(y);
+    return sortOrder === 'asc' ? x - y : y - x;
 }
 
 // ===== AFFICHAGE DES OFFRES =====
