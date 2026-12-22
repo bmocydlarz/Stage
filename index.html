@@ -2,1209 +2,168 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ENISE STAGES</title>
-    <style>
-        :root {
-            --enise-red: #e2001a;
-            --apple-bg: #f5f5f7;
-            --card-bg: #ffffff;
-            --text-main: #1d1d1f;
-            --text-sub: #86868b;
-            --green: #34c759;
-            --red: #ff3b30;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-            background-color: var(--apple-bg);
-            margin: 0; color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-            overscroll-behavior-y: contain;
-        }
-
-        /* AUTH */
-        #auth-screen {
-            display: flex; align-items: center; justify-content: center;
-            min-height: 100vh;
-            background: radial-gradient(circle at top right, #fff, #f5f5f7);
-        }
-        .auth-card { width: 100%; max-width: 360px; padding: 40px 25px; text-align: center; }
-        .auth-logo {
-            width: 70px; height: 70px; background: var(--enise-red);
-            border-radius: 18px; margin: 0 auto 20px;
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 2rem; font-weight: bold;
-            box-shadow: 0 10px 20px rgba(226,0,26,0.2);
-        }
-        .auth-card h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.5px; }
-        .auth-card p { color: var(--text-sub); font-size: 0.95rem; margin-bottom: 30px; }
-        .input-group { margin-bottom: 12px; }
-        input {
-            width: 100%; padding: 16px; border-radius: 12px;
-            border: 1px solid #d2d2d7; background: rgba(255,255,255,0.8);
-            font-size: 1rem; outline: none; transition: all 0.2s ease;
-        }
-        input:focus { border-color: var(--enise-red); background: #fff; box-shadow: 0 0 0 4px rgba(226,0,26,0.1); }
-        .btn-login {
-            width: 100%; padding: 16px; background: var(--enise-red);
-            color: white; border: none; border-radius: 12px;
-            font-weight: 600; font-size: 1rem; margin-top: 20px;
-            cursor: pointer; transition: transform 0.1s ease;
-        }
-        .btn-login:active { transform: scale(0.97); }
-
-        /* HEADER */
-        header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(255,255,255,0.88);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border-bottom: 0.5px solid rgba(0,0,0,0.1);
-        }
-        .header-top { padding: 15px 20px 6px; text-align: center; }
-        header h1 { font-size: 1.1rem; font-weight: 700; margin: 0; }
-        header span { color: var(--enise-red); }
-        #user-welcome { font-size: 0.85rem; color: var(--text-sub); margin-top: 4px; }
-
-        /* TABS */
-        .tabs { display: flex; border-bottom: 0.5px solid rgba(0,0,0,0.1); padding: 0 20px; }
-        .tab-btn {
-            flex: 1; padding: 10px 5px; border: none; background: none;
-            font-size: 0.88rem; font-weight: 600; color: var(--text-sub);
-            cursor: pointer; position: relative; transition: color 0.2s;
-        }
-        .tab-btn.active { color: var(--enise-red); }
-        .tab-btn.active::after {
-            content: ''; position: absolute; bottom: 0; left: 15%; right: 15%;
-            height: 2px; background: var(--enise-red); border-radius: 2px;
-        }
-        .tab-badge {
-            display: inline-flex; align-items: center; justify-content: center;
-            background: var(--enise-red); color: white;
-            font-size: 0.65rem; font-weight: 700;
-            width: 16px; height: 16px; border-radius: 50%; margin-left: 5px;
-        }
-        .tab-badge.green { background: var(--green); }
-
-        /* BANNER */
-        .new-banner {
-            background: linear-gradient(135deg, #e2001a, #ff6b35);
-            color: white; text-align: center;
-            padding: 10px 20px; font-size: 0.85rem; font-weight: 600;
-            display: none; cursor: pointer;
-        }
-        .new-banner.visible { display: block; }
-
-        /* PULL INDICATOR */
-        .pull-indicator {
-            text-align: center; padding: 10px;
-            font-size: 0.8rem; color: var(--text-sub); display: none;
-        }
-
-        /* FILTER BAR */
-        .filter-bar {
-            padding: 10px 20px 0;
-            display: flex; gap: 8px; overflow-x: auto;
-            scrollbar-width: none; -webkit-overflow-scrolling: touch;
-        }
-        .filter-bar::-webkit-scrollbar { display: none; }
-        .filter-chip {
-            white-space: nowrap; padding: 6px 14px;
-            border-radius: 20px; border: 1.5px solid #d2d2d7;
-            background: white; font-size: 0.8rem; font-weight: 500;
-            cursor: pointer; transition: all 0.2s; flex-shrink: 0;
-        }
-        .filter-chip.active { background: var(--enise-red); color: white; border-color: var(--enise-red); }
-
-        /* CONTAINER */
-        .container { padding: 10px 20px 20px; max-width: 500px; margin: 0 auto; }
-
-        /* DESKTOP GRID */
-        @media (min-width: 600px) {
-            .container { max-width: 1400px; }
-            #list-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-            #list-container .card-wrapper { margin-bottom: 0; }
-            #applied-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-            .stage-card { transition: all 0.2s ease; }
-            .stage-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateY(-2px); }
-        }
-
-        .section-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin: 12px 0 10px 5px;
-        }
-        .section-label { font-size: 0.8rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; }
-        .offer-count {
-            background: var(--enise-red); color: white;
-            font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 20px;
-        }
-
-        /* CARDS */
-        .card-wrapper { 
-            position: relative; overflow: hidden; border-radius: 18px; margin-bottom: 12px; 
-            height: 100%; /* Permet à l'enveloppe de s'étirer */
-        }
-        .swipe-bg {
-            position: absolute; inset: 0; background: var(--red);
-            display: flex; align-items: center; justify-content: flex-end;
-            padding-right: 25px; color: white; font-size: 1.4rem; border-radius: 18px;
-        }
-        .stage-card {
-            background: var(--card-bg); border-radius: 18px; padding: 18px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-            border: 0.5px solid rgba(0,0,0,0.05);
-            position: relative; z-index: 1; touch-action: pan-y; will-change: transform;
-            
-            /* Les 3 nouvelles lignes pour gérer la hauteur : */
-            height: 100%; 
-            display: flex; 
-            flex-direction: column;
-        }
-
-        .stage-card > .btn-apple {
-            margin-top: auto;
-        }
-        
-        .stage-card.applied-card { opacity: 0.6; }
-        .job-title { font-size: 1.05rem; font-weight: 700; color: #000; margin-bottom: 4px; line-height: 1.3; }
-        .company { color: var(--enise-red); font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
-        .details { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 6px; }
-        .date-tag {
-            display: inline-block; font-size: 0.72rem; color: var(--text-sub);
-            background: #f2f2f7; padding: 2px 8px; border-radius: 6px; margin-bottom: 14px;
-        }
-        .btn-apple {
-            display: block; background-color: var(--enise-red); color: white;
-            text-align: center; padding: 12px; border-radius: 12px;
-            text-decoration: none; font-weight: 600; font-size: 0.9rem;
-            cursor: pointer; border: none; width: 100%; transition: background 0.2s;
-        }
-        .btn-apple.applied-btn { background-color: #aeaeb2; cursor: default; }
-        .btn-apple.green-btn { background-color: var(--green); }
-        .btn-apple.red-btn { background-color: var(--red); }
-        .action-row { display: flex; gap: 8px; margin-top: 10px; }
-        .action-row .btn-apple { flex: 1; padding: 10px; font-size: 0.82rem; }
-        .logout-link {
-            display: block; margin: 40px auto; color: var(--text-sub);
-            font-size: 0.8rem; text-align: center; cursor: pointer; text-decoration: underline;
-        }
-        .empty-state { text-align: center; color: var(--text-sub); margin-top: 40px; padding: 20px; }
-        .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
-
-        /* MODAL */
-        .modal-overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.4); backdrop-filter: blur(6px);
-            z-index: 200; align-items: flex-end; justify-content: center;
-        }
-        .modal-overlay.open { display: flex; }
-        .modal-sheet {
-            background: #fff; border-radius: 24px 24px 0 0;
-            padding: 30px 20px 40px; width: 100%; max-width: 500px;
-            animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
-        }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        .modal-handle { width: 40px; height: 4px; background: #e0e0e0; border-radius: 4px; margin: 0 auto 20px; }
-        .modal-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; text-align: center; }
-        .modal-company { font-size: 0.9rem; color: var(--text-sub); text-align: center; margin-bottom: 25px; }
-        .modal-actions { display: flex; flex-direction: column; gap: 10px; }
-        .modal-btn {
-            padding: 15px; border-radius: 14px; border: none;
-            font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: transform 0.1s ease;
-        }
-        .modal-btn:active { transform: scale(0.97); }
-        .modal-btn.green { background: var(--green); color: white; }
-        .modal-btn.red { background: var(--red); color: white; }
-        .modal-btn.gray { background: #f2f2f7; color: var(--text-main); }
-
-        /* FIREWORKS */
-        #fireworks-overlay {
-            display: none; position: fixed; inset: 0; z-index: 500;
-            background: rgba(0,0,0,0.88); flex-direction: column;
-            align-items: center; justify-content: center;
-        }
-        #fireworks-overlay.show { display: flex; }
-        #fireworks-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-        .congrats-text {
-            position: relative; z-index: 10; text-align: center; color: white;
-            animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1); padding: 20px;
-        }
-        .congrats-text .emoji { font-size: 4rem; margin-bottom: 16px; display: block; }
-        .congrats-text h2 { font-size: 1.9rem; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.5px; }
-        .congrats-text p { font-size: 1rem; color: rgba(255,255,255,0.8); margin: 0 0 30px; }
-        .congrats-close {
-            background: white; color: #000; border: none;
-            padding: 14px 32px; border-radius: 14px;
-            font-weight: 700; font-size: 1rem; cursor: pointer;
-        }
-        @keyframes popIn { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        /* FILTER TOGGLE */
-        #filter-toggle-btn {
-            display: flex; align-items: center; gap: 6px;
-            padding: 7px 14px; border-radius: 20px;
-            border: 1.5px solid #d2d2d7; background: white;
-            font-size: 0.82rem; font-weight: 600; color: var(--text-main);
-            cursor: pointer; transition: all 0.2s;
-        }
-        #filter-toggle-btn.active { background: var(--enise-red); color: white; border-color: var(--enise-red); }
-        #filter-panel { animation: fadeDown 0.2s ease; }
-        @keyframes fadeDown {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ADMIN */
-        .kw-tag {
-            display: flex; align-items: center; justify-content: space-between;
-            background: white; border-radius: 12px; padding: 13px 16px;
-            margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-            border: 0.5px solid rgba(0,0,0,0.06); font-size: 0.9rem;
-        }
-        .kw-delete {
-            background: none; border: none; color: var(--red);
-            font-size: 1.2rem; cursor: pointer; padding: 0 4px; line-height: 1; flex-shrink: 0;
-        }
-        .admin-section-title {
-            font-size: 0.78rem; font-weight: 700; color: var(--text-sub);
-            text-transform: uppercase; letter-spacing: 0.04em; margin: 20px 0 10px 2px;
-        }
-        #api-error {
-            display:none; background:#fff2f2; border:1px solid #ffcdd2;
-            border-radius:12px; padding:14px; margin-top:16px;
-            font-size:0.85rem; color:var(--red);
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ENISE Stages</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="stylesheet" href="fonts/font.css">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
 </head>
 <body>
 
-<!-- AUTH -->
-<div id="auth-screen">
-    <div class="auth-card">
-        <div class="auth-logo">E</div>
-        <h1>ENISE Stages</h1>
-        <p>Connectez-vous pour voir vos offres</p>
-        <div class="input-group"><input type="email" id="email" placeholder="prenom.nom@enise.fr"></div>
-        <div class="input-group"><input type="password" id="pass" placeholder="Mot de passe"></div>
-        <button class="btn-login" id="btn-auth">Se connecter</button>
-        <div style="margin-top:20px;font-size:0.85rem;color:var(--text-sub)">Nouveau ? Saisissez vos identifiants pour créer un compte.</div>
-    </div>
-</div>
+<!-- CONNEXION -->
+<main id="auth-screen" class="auth" hidden>
+    <form id="auth-form" class="auth-form" novalidate>
+        <h1><span class="brand">ENISE</span> Stages</h1>
+        <p>Connecte-toi avec ton adresse ENISE pour voir tes offres.</p>
+        <label for="email">Adresse e-mail</label>
+        <input type="email" id="email" autocomplete="username" placeholder="prenom.nom@enise.fr">
+        <label for="pass">Mot de passe</label>
+        <input type="password" id="pass" autocomplete="current-password" aria-describedby="pass-help">
+        <p id="pass-help" class="hint">6 caractères minimum.</p>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button class="btn primary" type="submit" data-mode="login">Se connecter</button>
+        <button class="btn" type="submit" data-mode="signup">Créer un compte</button>
+    </form>
+</main>
 
-<!-- APP -->
-<div id="app" style="display:none;">
-    <header>
-        <div class="header-top">
-            <h1>ENISE<span>STAGES</span></h1>
-            <div id="user-welcome"></div>
+<!-- APPLICATION -->
+<div id="app" hidden>
+    <header class="topbar">
+        <p class="wordmark"><span class="brand">ENISE</span> Stages</p>
+        <nav aria-label="Sections">
+            <button type="button" data-tab="offers" aria-current="page">Offres</button>
+            <button type="button" data-tab="applied">Candidatures <span id="badge-applied"></span></button>
+            <button type="button" data-tab="admin" id="tab-btn-admin" hidden>Réglages</button>
+        </nav>
+        <div class="account">
+            <span id="user-name"></span>
+            <button type="button" class="link" id="logout">Se déconnecter</button>
         </div>
-        <div class="tabs">
-            <button class="tab-btn active" id="tab-btn-offers" onclick="switchTab('offers')">Offres</button>
-            <button class="tab-btn" id="tab-btn-applied" onclick="switchTab('applied')">
-                Postulées <span class="tab-badge green" id="badge-applied" style="display:none">0</span>
-            </button>
-            <button class="tab-btn" id="tab-btn-admin" onclick="switchTab('admin')" style="display:none">
-                ⚙️ Admin
-            </button>
-        </div>
-        <div class="new-banner" id="new-banner" onclick="dismissBanner()">✨ Nouvelles offres disponibles — Tap pour recharger</div>
     </header>
 
-    <div class="pull-indicator" id="pull-indicator">⟳ Actualisation...</div>
+    <button type="button" id="new-banner" class="banner" hidden></button>
 
-    <!-- TAB OFFERS -->
-    <div id="tab-offers-content">
-        <div id="filter-toggle-bar" style="padding:8px 20px 0;">
-            <button id="filter-toggle-btn" onclick="toggleFilters()">
-                Filtres
-            </button>
-        </div>
-        <div id="filter-panel" style="display:none;">
-            <div class="filter-bar" id="filter-bar"></div>
-            <div class="filter-bar" id="source-bar" style="padding-top:6px;padding-bottom:10px;"></div>
-        </div>
-        <div class="container">
-            <div class="section-header">
-                <span class="section-label">Mes offres de stage</span>
-                <span class="offer-count" id="offer-count" style="display:none"></span>
+    <!-- OFFRES -->
+    <main id="tab-offers" class="page">
+        <div class="page-head">
+            <div>
+                <h1>Offres de stage</h1>
+                <p id="offer-count" class="hint" aria-live="polite"></p>
             </div>
-            <div id="list-container"></div>
+            <button type="button" class="btn" id="refresh">Actualiser</button>
         </div>
-    </div>
-
-    <!-- TAB APPLIED -->
-    <div id="tab-applied-content" style="display:none;">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-label">Mes candidatures</span>
-                <span class="offer-count" id="applied-count" style="display:none;background:var(--green)"></span>
+        <form id="filters" class="filters">
+            <div class="field grow">
+                <label for="f-text">Rechercher</label>
+                <input type="search" id="f-text" placeholder="Poste ou entreprise">
             </div>
-            <div id="applied-container"></div>
-        </div>
-    </div>
-
-    <!-- TAB ADMIN -->
-    <div id="tab-admin-content" style="display:none;">
-        <div class="container">
-           <!-- JOBTEASER -->
-<div class="section-header" style="margin-top:16px;">
-    <span class="section-label">Mots-clés JOBTEASER</span>
-    <span class="offer-count" id="kw-count-jt" style="background:#636366;display:none"></span>
-</div>
-<div id="kw-list-jt"></div>
-<div style="display:flex;gap:8px;margin:12px 0 24px;">
-    <input type="text" id="kw-input-jt" placeholder="Nouveau mot-clé JobTeaser...">
-    <button class="btn-apple" id="kw-add-btn-jt" style="width:auto;padding:12px 20px;font-size:1.2rem;">+</button>
-</div>
-
-<!-- JOBSPY -->
-<div class="section-header" style="margin-top:16px;">
-    <span class="section-label">Mots-clés JOBSPY</span>
-    <span class="offer-count" id="kw-count-js" style="background:#636366;display:none"></span>
-</div>
-<div id="kw-list-js"></div>
-<div style="display:flex;gap:8px;margin:12px 0 24px;">
-    <input type="text" id="kw-input-js" placeholder="Nouveau mot-clé JobSpy...">
-    <button class="btn-apple" id="kw-add-btn-js" style="width:auto;padding:12px 20px;font-size:1.2rem;">+</button>
-</div>
-            <div class="admin-section-title">Délai anti-ban (secondes)</div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
-                <input type="number" id="delay-input" min="2" max="30" value="6"
-                    style="width:80px;padding:12px;border-radius:12px;border:1px solid #d2d2d7;font-size:1rem;text-align:center;">
-                <span style="font-size:0.83rem;color:var(--text-sub)">secondes entre chaque requête JobSpy</span>
+            <div class="field">
+                <label for="f-zone">Zone</label>
+                <select id="f-zone"></select>
             </div>
-            <button class="btn-apple" onclick="saveConfig()" id="save-btn">💾 Sauvegarder la configuration</button>
-            <div id="save-status" style="text-align:center;font-size:0.85rem;margin-top:14px;color:var(--text-sub);min-height:20px;"></div>
-            <div id="api-error">
-                ❌ Impossible de contacter l'API Flask sur ton NAS.<br>
-                Vérifie que <code>api.py</code> tourne bien sur <code>192.168.1.27:5055</code>.
+            <div class="field">
+                <label for="f-source">Source</label>
+                <select id="f-source"></select>
             </div>
-            <div style="margin-top: 28px; border-top: 0.5px solid #e0e0e0; padding-top: 24px;">
-    <div class="admin-section-title">Rafraîchissement manuel</div>
-    <p style="font-size:0.83rem;color:var(--text-sub);margin-bottom:14px;">
-        Lance le scraper immédiatement sans attendre le cron de 7h.
-    </p>
-    <button class="btn-apple" onclick="runScraper()" id="run-scraper-btn">
-        🔄 Lancer le scraper maintenant
-    </button>
-    <div id="scraper-status" style="text-align:center;font-size:0.85rem;margin-top:14px;color:var(--text-sub);min-height:20px;"></div>
-            </div>
-            <div id="scraper-log-box" style="display:none;margin-top:16px;background:#1c1c1e;border-radius:14px;padding:16px;max-height:300px;overflow-y:auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="color:#636366;font-size:0.75rem;font-weight:600;text-transform:uppercase;">Logs en direct</span>
-        <button onclick="document.getElementById('scraper-log-box').style.display='none'"
-            style="background:none;border:none;color:#636366;font-size:1rem;cursor:pointer;">✕</button>
-    </div>
-    <div id="scraper-log-lines" style="font-family:monospace;font-size:0.75rem;color:#e5e5ea;line-height:1.6;"></div>
-            </div>
-        </div>
-    </div>
+            <button type="reset" class="btn" id="f-reset" hidden>Effacer les filtres</button>
+        </form>
+        <ul id="offer-list" class="offers"></ul>
+    </main>
 
-    <div class="logout-link" onclick="logout()">Se déconnecter</div>
+    <!-- CANDIDATURES -->
+    <main id="tab-applied" class="page" hidden>
+        <div class="page-head"><h1>Candidatures</h1></div>
+        <ul id="applied-list" class="offers"></ul>
+    </main>
+
+    <!-- RÉGLAGES -->
+    <main id="tab-admin" class="page" hidden>
+        <div class="page-head"><h1>Réglages de la recherche</h1></div>
+
+        <section class="panel" aria-labelledby="zones-title">
+            <h2 id="zones-title">Zones de recherche</h2>
+            <p class="hint">Tes choix sont enregistrés, mais le scraper ne les lit pas encore. Il garde ses villes actuelles jusqu'à sa mise à jour sur le NAS.</p>
+            <ul id="zone-list" class="zones"></ul>
+            <form id="zone-form" class="add" novalidate>
+                <div class="field grow">
+                    <label for="zone-city">Ville</label>
+                    <input type="text" id="zone-city" list="city-options" autocomplete="off" placeholder="Lyon">
+                    <datalist id="city-options"></datalist>
+                </div>
+                <div class="field">
+                    <label for="zone-radius">Rayon</label>
+                    <select id="zone-radius"></select>
+                </div>
+                <button class="btn primary" type="submit">Ajouter la zone</button>
+            </form>
+            <p id="zone-status" class="status" role="status"></p>
+            <div id="zone-map" class="map" role="region" aria-label="Carte des zones de recherche" hidden></div>
+            <p id="map-error" class="hint" hidden>La carte n'a pas pu être chargée. Tes zones restent modifiables.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="kw-title">
+            <h2 id="kw-title">Mots-clés</h2>
+            <p id="api-error" class="error" hidden>API injoignable. Vérifie que <code>api.py</code> et ngrok tournent sur le NAS. Les zones restent modifiables.</p>
+            <div id="kw-config" hidden>
+                <div class="columns">
+                    <div>
+                        <h3>LinkedIn et Indeed</h3>
+                        <ul id="kw-list-js" class="tags"></ul>
+                        <form class="add" data-kw="js">
+                            <div class="field grow">
+                                <label for="kw-input-js">Nouveau mot-clé LinkedIn et Indeed</label>
+                                <input type="text" id="kw-input-js" autocomplete="off">
+                            </div>
+                            <button class="btn" type="submit">Ajouter</button>
+                        </form>
+                    </div>
+                    <div>
+                        <h3>JobTeaser</h3>
+                        <ul id="kw-list-jt" class="tags"></ul>
+                        <form class="add" data-kw="jt">
+                            <div class="field grow">
+                                <label for="kw-input-jt">Nouveau mot-clé JobTeaser</label>
+                                <input type="text" id="kw-input-jt" autocomplete="off">
+                            </div>
+                            <button class="btn" type="submit">Ajouter</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="field delay">
+                    <label for="delay-input">Pause entre deux recherches LinkedIn et Indeed (secondes)</label>
+                    <input type="number" id="delay-input" min="2" max="30" value="6">
+                </div>
+                <button type="button" class="btn primary" id="save-config">Enregistrer les mots-clés et la pause</button>
+                <p id="save-status" class="status" role="status"></p>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="run-title">
+            <h2 id="run-title">Lancer une recherche</h2>
+            <p class="hint">Lance le scraper tout de suite, sans attendre le passage de 7 h.</p>
+            <button type="button" class="btn primary" id="run-scraper">Lancer le scraper</button>
+            <p id="scraper-status" class="status" role="status"></p>
+            <div id="scraper-log" class="log" tabindex="0" role="log" aria-label="Journal du scraper" hidden></div>
+        </section>
+    </main>
 </div>
 
-<!-- MODAL -->
-<div class="modal-overlay" id="modal-overlay">
-    <div class="modal-sheet">
-        <div class="modal-handle"></div>
-        <div class="modal-title" id="modal-title"></div>
-        <div class="modal-company" id="modal-company"></div>
-        <div class="modal-actions">
-            <button class="modal-btn green" id="modal-applied-btn">✅ J'ai postulé</button>
-            <button class="modal-btn gray" id="modal-later-btn">🕐 Je postule plus tard</button>
-            <button class="modal-btn" id="modal-lm-btn" style="background:#f2f2f7;color:#000;">✍️ Générer une lettre de motivation</button>
-            <button class="modal-btn red" id="modal-nope-btn">❌ Ça ne m'intéresse pas</button>
-        </div>
-
-        <!-- LETTRE DE MOTIVATION -->
-        <div id="lm-container" style="display:none;margin-top:20px;border-top:1px solid #e0e0e0;padding-top:16px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-size:0.8rem;font-weight:700;color:#86868b;text-transform:uppercase;">Lettre de motivation</span>
-        <div style="display:flex;gap:8px;">
-            <button onclick="copyLM()" style="background:none;border:none;color:var(--enise-red);font-size:0.85rem;font-weight:600;cursor:pointer;">📋 Copier</button>
-            <button onclick="downloadPDF()" id="pdf-btn" style="background:var(--enise-red);color:white;border:none;border-radius:8px;padding:5px 12px;font-size:0.85rem;font-weight:600;cursor:pointer;">⬇️ PDF</button>
-        </div>
-    </div>
-    <div id="lm-text" style="font-size:0.82rem;line-height:1.7;color:#1d1d1f;white-space:pre-wrap;max-height:400px;overflow-y:auto;background:#f9f9f9;padding:14px;border-radius:12px;"></div>
+<!-- MESSAGE AVEC ANNULATION -->
+<div id="toast" class="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="link" id="toast-undo">Annuler</button>
 </div>
 
-    </div>
-</div>
-
-<!-- FIREWORKS -->
-<div id="fireworks-overlay">
-    <canvas id="fireworks-canvas"></canvas>
+<!-- STAGE ACCEPTÉ -->
+<dialog id="congrats" class="congrats" aria-labelledby="congrats-title">
+    <canvas id="fireworks" aria-hidden="true"></canvas>
     <div class="congrats-text">
-        <span class="emoji">🎓</span>
-        <h2>Félicitations !</h2>
-        <p>Ton stage est confirmé.<br>Bonne chance pour la suite !</p>
-        <button class="congrats-close" onclick="closeFireworks()">Merci ! 🎉</button>
+        <h2 id="congrats-title">Félicitations !</h2>
+        <p>Ton stage est confirmé. Bonne chance pour la suite !</p>
+        <button type="button" class="btn" id="congrats-close">Fermer</button>
     </div>
-</div>
+</dialog>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-const firebaseConfig = {
-    apiKey: "AIzaSyAkOE-XWdAlgT2ihoPkBUtR2lmvE78JfMA",
-    authDomain: "enisebet.firebaseapp.com",
-    projectId: "enisebet",
-    storageBucket: "enisebet.firebasestorage.app",
-    messagingSenderId: "389153667220",
-    appId: "1:389153667220:web:0c3530e05911c0da1e5c81"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const ADMIN_EMAIL = 'baptiste.mocydlarz@enise.fr';
-const API_URL = 'https://pumped-uniformly-elf.ngrok-free.app';
-
-let allOffers = [];
-let statuses = {};
-let appliedDates = {};
-let currentUserEmail = null;
-let activeJobUrl = null;
-let activeJobIndex = null;
-let activeFilter = 'all';
-let activeSource = 'all';
-let lastSeenCount = 0;
-let fireworksAnimId = null;
-let keywords = [];
-
-// ===== AUTH =====
-document.getElementById('btn-auth').onclick = async () => {
-    const email = document.getElementById('email').value.toLowerCase().trim();
-    const pass = document.getElementById('pass').value;
-    if (!email.endsWith("@enise.fr")) return alert("Utilise ton mail @enise.fr");
-    if (pass.length < 6) return alert("Le mot de passe doit faire 6 caractères min.");
-    try {
-        await signInWithEmailAndPassword(auth, email, pass);
-    } catch {
-        try { await createUserWithEmailAndPassword(auth, email, pass); }
-        catch (err) { alert(err.message); }
-    }
-};
-
-window.logout = () => signOut(auth).then(() => location.reload());
-
-onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        document.getElementById('auth-screen').style.display = 'none';
-        document.getElementById('app').style.display = 'block';
-        currentUserEmail = user.email.toLowerCase();
-        const parts = user.email.split('@')[0].split('.');
-        const firstName = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
-        const lastName = parts.length > 1 ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1) : "";
-        document.getElementById('user-welcome').innerHTML = `Bonjour <b>${firstName} ${lastName}</b> 👋`;
-        await loadStatuses();
-        await loadStages();
-        initPullToRefresh();
-        startPolling();
-
-        // Onglet admin visible uniquement pour l'admin
-        if (user.email.toLowerCase() === ADMIN_EMAIL) {
-            document.getElementById('tab-btn-admin').style.display = 'block';
-        }
-    }
-});
-
-// ===== FIREBASE =====
-async function loadStatuses() {
-    try {
-        const snap = await getDoc(doc(db, "statuses", currentUserEmail));
-        if (snap.exists()) {
-            statuses = snap.data().statuses || {};
-            appliedDates = snap.data().appliedDates || {};
-            lastSeenCount = snap.data().lastSeenCount || 0;
-        }
-    } catch { statuses = {}; }
-}
-
-async function saveStatuses() {
-    try {
-        await setDoc(doc(db, "statuses", currentUserEmail), { statuses, appliedDates, lastSeenCount }, { merge: true });
-    } catch (e) { console.error(e); }
-}
-
-async function loadStages() {
-    const container = document.getElementById('list-container');
-    container.innerHTML = "<p style='text-align:center;color:#86868b;margin-top:30px;'>Chargement...</p>";
-    const snap = await getDoc(doc(db, "jobs", currentUserEmail));
-    if (!snap.exists()) {
-        container.innerHTML = "<div class='empty-state'><div class='empty-icon'>📭</div>Bienvenue ! Tes offres apparaîtront demain matin.</div>";
-        return;
-    }
-    allOffers = snap.data().offers || [];
-
-    const visibleCount = allOffers.filter(j => statuses[j.job_url] !== 'hidden').length;
-    if (lastSeenCount > 0 && visibleCount > lastSeenCount) {
-        const diff = visibleCount - lastSeenCount;
-        const banner = document.getElementById('new-banner');
-        banner.textContent = `✨ ${diff} nouvelle${diff > 1 ? 's' : ''} offre${diff > 1 ? 's' : ''} depuis ta dernière visite !`;
-        banner.classList.add('visible');
-    }
-    lastSeenCount = visibleCount;
-    await saveStatuses();
-
-    buildFilterBar();
-    updateStats();
-    renderOffers();
-    renderApplied();
-}
-
-// ===== TABS =====
-window.switchTab = (tab) => {
-    ['offers', 'applied', 'admin'].forEach(t => {
-        const c = document.getElementById('tab-' + t + '-content');
-        const b = document.getElementById('tab-btn-' + t);
-        if (c) c.style.display = t === tab ? 'block' : 'none';
-        if (b) b.classList.toggle('active', t === tab);
-    });
-    if (tab === 'admin') loadConfig();
-};
-
-// ===== STATS =====
-function updateStats() {
-    const applied = Object.values(statuses).filter(v => v === 'applied').length;
-    const ab = document.getElementById('badge-applied');
-    if (applied > 0) { ab.textContent = applied; ab.style.display = 'inline-flex'; }
-    else ab.style.display = 'none';
-}
-
-// ===== FILTER BAR =====
-function buildFilterBar() {
-    const cities = [...new Set(allOffers.map(j => j.location).filter(Boolean))];
-    const sources = [...new Set(allOffers.map(j => j.site).filter(Boolean))];
-    const bar = document.getElementById('filter-bar');
-    const sourceBar = document.getElementById('source-bar');
-
-    if (cities.length <= 1) { bar.style.display = 'none'; }
-    else {
-        bar.innerHTML = ['all', ...cities].map(city => `
-            <div class="filter-chip ${city === activeFilter ? 'active' : ''}" data-city="${city}">
-                ${city === 'all' ? '🗺 Toutes' : '📍 ' + city}
-            </div>`).join('');
-        bar.querySelectorAll('.filter-chip').forEach(chip => {
-            chip.addEventListener('click', () => { activeFilter = chip.dataset.city; buildFilterBar(); renderOffers(); });
-        });
-    }
-
-    const sourceLabels = { all: '🔍 Toutes', linkedin: 'LinkedIn', indeed: 'Indeed', jobteaser: 'JobTeaser' };
-    sourceBar.innerHTML = ['all', ...sources].map(src => `
-        <div class="filter-chip ${src === activeSource ? 'active' : ''}" data-source="${src}">
-            ${sourceLabels[src] || src}
-        </div>`).join('');
-    sourceBar.querySelectorAll('.filter-chip').forEach(chip => {
-        chip.addEventListener('click', () => { activeSource = chip.dataset.source; buildFilterBar(); renderOffers(); });
-    });
-}
-
-// ===== RENDER OFFERS =====
-function getVisibleOffers() {
-    return allOffers.filter(j => {
-        if (statuses[j.job_url] === 'hidden') return false;
-        if (activeFilter !== 'all' && j.location !== activeFilter) return false;
-        if (activeSource !== 'all' && j.site !== activeSource) return false;
-        return true;
-    });
-}
-
-function renderOffers() {
-    const container = document.getElementById('list-container');
-    const offers = getVisibleOffers();
-    const countEl = document.getElementById('offer-count');
-
-    if (offers.length === 0) {
-        countEl.style.display = 'none';
-        container.innerHTML = "<div class='empty-state'><div class='empty-icon'>🔍</div>Aucune offre disponible pour le moment.</div>";
-        return;
-    }
-    countEl.textContent = `${offers.length} offre${offers.length > 1 ? 's' : ''}`;
-    countEl.style.display = 'inline-block';
-
-    container.innerHTML = offers.map((j, i) => {
-        const isApplied = statuses[j.job_url] === 'applied';
-        const dateStr = j.date_posted && j.date_posted !== 'nan' && j.date_posted !== 'None' ? `📅 Publiée le ${j.date_posted}` : '';
-        return `
-        <div class="card-wrapper" id="wrapper-${i}">
-            <div class="swipe-bg">🗑</div>
-            <div class="stage-card ${isApplied ? 'applied-card' : ''}" id="card-${i}" data-index="${i}" data-url="${j.job_url}">
-                <div class="job-title">${j.title}</div>
-                <div class="company">${j.company}</div>
-                <div class="details">📍 ${j.location} • via ${j.site}</div>
-                ${dateStr ? `<div class="date-tag">${dateStr}</div>` : ''}
-                ${isApplied
-                    ? `<button class="btn-apple applied-btn" disabled>✓ Déjà postulé</button>`
-                    : `<button class="btn-apple" onclick="openModal(${i})">Voir l'offre →</button>`}
-            </div>
-        </div>`;
-    }).join('');
-
-    offers.forEach((_, i) => initSwipe(i));
-}
-
-// ===== RENDER APPLIED =====
-function renderApplied() {
-    const container = document.getElementById('applied-container');
-    const applied = allOffers.filter(j => statuses[j.job_url] === 'applied');
-    const countEl = document.getElementById('applied-count');
-
-    if (applied.length === 0) {
-        countEl.style.display = 'none';
-        container.innerHTML = "<div class='empty-state'><div class='empty-icon'>📝</div>Tu n'as pas encore postulé à une offre.</div>";
-        return;
-    }
-    countEl.textContent = `${applied.length}`;
-    countEl.style.display = 'inline-block';
-
-    container.innerHTML = applied.map((j, i) => {
-        const dateApplied = appliedDates[j.job_url] || '';
-        return `
-        <div class="stage-card applied-card" id="applied-card-${i}">
-            <div class="job-title">${j.title}</div>
-            <div class="company">${j.company}</div>
-            <div class="details">📍 ${j.location} • via ${j.site}</div>
-            ${dateApplied ? `<div class="date-tag">✅ Postulé le ${dateApplied}</div>` : ''}
-            <a href="${j.job_url}" target="_blank" class="btn-apple">Voir l'offre</a>
-            <div class="action-row">
-                <button class="btn-apple green-btn" onclick="confirmAccepted('${j.job_url}', ${i})">🎉 Accepté !</button>
-                <button class="btn-apple red-btn" onclick="confirmRefused('${j.job_url}', ${i})">😞 Refusé</button>
-            </div>
-        </div>`;
-    }).join('');
-}
-
-// ===== ACCEPTED / REFUSED =====
-window.confirmAccepted = async (url, i) => {
-    statuses[url] = 'accepted';
-    await saveStatuses();
-    launchFireworks();
-};
-
-window.confirmRefused = async (url, i) => {
-    statuses[url] = 'hidden';
-    await saveStatuses();
-    const card = document.getElementById(`applied-card-${i}`);
-    if (card) {
-        card.style.transition = 'opacity 0.3s, transform 0.3s';
-        card.style.opacity = '0'; card.style.transform = 'translateX(30px)';
-        setTimeout(() => { card.remove(); updateStats(); renderApplied(); }, 300);
-    }
-};
-
-// ===== MODAL =====
-window.openModal = (index) => {
-    const offers = getVisibleOffers();
-    const job = offers[index];
-    if (!job) return;
-    activeJobUrl = job.job_url;
-    activeJobIndex = index;
-    document.getElementById('modal-title').textContent = job.title;
-    document.getElementById('modal-company').textContent = job.company;
-    document.getElementById('modal-overlay').classList.add('open');
-    window.open(job.job_url, '_blank');
-};
-
-document.getElementById('modal-overlay').addEventListener('click', e => {
-    if (e.target === document.getElementById('modal-overlay')) closeModal();
-});
-
-function closeModal() {
-    document.getElementById('modal-overlay').classList.remove('open');
-    activeJobUrl = null; activeJobIndex = null;
-}
-
-document.getElementById('modal-applied-btn').onclick = async () => {
-    if (!activeJobUrl) return;
-    statuses[activeJobUrl] = 'applied';
-    appliedDates[activeJobUrl] = new Date().toLocaleDateString('fr-FR');
-    await saveStatuses();
-    updateStats(); renderOffers(); renderApplied(); closeModal();
-};
-
-document.getElementById('modal-later-btn').onclick = () => { saveStatuses(); closeModal(); };
-
-document.getElementById('modal-nope-btn').onclick = async () => {
-    if (!activeJobUrl) return;
-    statuses[activeJobUrl] = 'hidden';
-    await saveStatuses();
-    const wrapper = document.getElementById(`wrapper-${activeJobIndex}`);
-    if (wrapper) {
-        wrapper.style.transition = 'opacity 0.3s, transform 0.3s';
-        wrapper.style.opacity = '0'; wrapper.style.transform = 'translateX(30px)';
-        setTimeout(() => { wrapper.remove(); updateStats(); renderOffers(); }, 300);
-    }
-    closeModal();
-};
-
-// ===== SWIPE TO DISMISS =====
-function initSwipe(index) {
-    const card = document.getElementById(`card-${index}`);
-    if (!card) return;
-    let startX = 0, currentX = 0, isDragging = false;
-
-    card.addEventListener('touchstart', e => {
-        startX = e.touches[0].clientX; isDragging = true;
-        card.style.transition = 'none';
-    }, { passive: true });
-
-    card.addEventListener('touchmove', e => {
-        if (!isDragging) return;
-        currentX = e.touches[0].clientX - startX;
-        if (currentX < 0) card.style.transform = `translateX(${currentX}px)`;
-    }, { passive: true });
-
-    card.addEventListener('touchend', async () => {
-        isDragging = false;
-        card.style.transition = 'transform 0.3s ease';
-        if (currentX < -100) {
-            card.style.transform = 'translateX(-120%)';
-            const offers = getVisibleOffers();
-            const job = offers[index];
-            if (job) {
-                statuses[job.job_url] = 'hidden';
-                await saveStatuses();
-                setTimeout(() => {
-                    const wrapper = document.getElementById(`wrapper-${index}`);
-                    if (wrapper) wrapper.remove();
-                    updateStats(); renderOffers();
-                }, 300);
-            }
-        } else {
-            card.style.transform = 'translateX(0)';
-        }
-        currentX = 0;
-    });
-}
-
-// ===== PULL TO REFRESH =====
-function initPullToRefresh() {
-    let startY = 0, pulling = false;
-    const indicator = document.getElementById('pull-indicator');
-    document.addEventListener('touchstart', e => {
-        if (window.scrollY === 0) { startY = e.touches[0].clientY; pulling = true; }
-    }, { passive: true });
-    document.addEventListener('touchmove', e => {
-        if (!pulling) return;
-        if (e.touches[0].clientY - startY > 60) indicator.style.display = 'block';
-    }, { passive: true });
-    document.addEventListener('touchend', async () => {
-        if (!pulling) return;
-        pulling = false;
-        if (indicator.style.display === 'block') {
-            await loadStages();
-            indicator.style.display = 'none';
-        }
-    });
-}
-
-// ===== POLLING =====
-function startPolling() {
-    setInterval(async () => {
-        try {
-            const snap = await getDoc(doc(db, "jobs", currentUserEmail));
-            if (!snap.exists()) return;
-            const newOffers = snap.data().offers || [];
-            const newVisible = newOffers.filter(j => statuses[j.job_url] !== 'hidden').length;
-            if (newVisible > lastSeenCount) {
-                const diff = newVisible - lastSeenCount;
-                const banner = document.getElementById('new-banner');
-                banner.textContent = `✨ ${diff} nouvelle${diff > 1 ? 's' : ''} offre${diff > 1 ? 's' : ''} disponible${diff > 1 ? 's' : ''} !`;
-                banner.classList.add('visible');
-            }
-        } catch {}
-    }, 5 * 60 * 1000);
-}
-
-window.dismissBanner = async () => {
-    document.getElementById('new-banner').classList.remove('visible');
-    await loadStages();
-};
-
-// ===== ADMIN =====
-let keywordsJT = [];
-let keywordsJS = [];
-
-async function loadConfig() {
-    const errorEl = document.getElementById('api-error');
-    try {
-        const res = await fetch(API_URL + '/config', {
-            headers: { 'ngrok-skip-browser-warning': 'true' }
-        });
-        if (!res.ok) throw new Error();
-        const config = await res.json();
-
-        keywordsJT = config.mots_cles_jobteaser || [];
-        keywordsJS = config.mots_cles_jobspy || [];
-        document.getElementById('delay-input').value = config.jobspy_delay || 6;
-        errorEl.style.display = 'none';
-        renderKeywords('jt');
-        renderKeywords('js');
-    } catch (err) {
-        console.error("Erreur de parsing:", err);
-        errorEl.style.display = 'block';
-    }
-}
-
-function renderKeywords(source) {
-    const keywords = source === 'jt' ? keywordsJT : keywordsJS;
-    const list = document.getElementById(`kw-list-${source}`);
-    const countEl = document.getElementById(`kw-count-${source}`);
-
-    countEl.textContent = keywords.length + ' mot' + (keywords.length > 1 ? 's-clés' : '-clé');
-    countEl.style.display = 'inline-block';
-
-    if (keywords.length === 0) {
-        list.innerHTML = "<p style='color:var(--text-sub);text-align:center;padding:20px 0;'>Aucun mot-clé configuré.</p>";
-        return;
-    }
-    list.innerHTML = keywords.map((kw, i) => `
-        <div class="kw-tag">
-            <span>${kw}</span>
-            <button class="kw-delete" data-i="${i}" data-source="${source}">✕</button>
-        </div>`).join('');
-
-    list.querySelectorAll('.kw-delete').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const src = btn.dataset.source;
-            if (src === 'jt') keywordsJT.splice(parseInt(btn.dataset.i), 1);
-            else keywordsJS.splice(parseInt(btn.dataset.i), 1);
-            renderKeywords(src);
-        });
-    });
-}
-
-function setupAddButton(source) {
-    const inputEl = document.getElementById(`kw-input-${source}`);
-    const btnEl = document.getElementById(`kw-add-btn-${source}`);
-
-    btnEl.addEventListener('click', () => {
-        const val = inputEl.value.trim();
-        const keywords = source === 'jt' ? keywordsJT : keywordsJS;
-        if (!val || keywords.includes(val)) { inputEl.value = ''; return; }
-        if (source === 'jt') keywordsJT.push(val);
-        else keywordsJS.push(val);
-        inputEl.value = '';
-        renderKeywords(source);
-    });
-
-    inputEl.addEventListener('keydown', e => {
-        if (e.key === 'Enter') btnEl.click();
-    });
-}
-
-setupAddButton('jt');
-setupAddButton('js');
-
-window.saveConfig = async () => {
-    const btn = document.getElementById('save-btn');
-    const status = document.getElementById('save-status');
-    btn.textContent = '⏳ Sauvegarde en cours...';
-    btn.disabled = true;
-    try {
-        const res = await fetch(API_URL + '/config', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'ngrok-skip-browser-warning': 'true'
-            },
-            body: JSON.stringify({
-                mots_cles_jobspy: keywordsJS,
-                mots_cles_jobteaser: keywordsJT,
-                jobspy_delay: parseInt(document.getElementById('delay-input').value) || 6
-            })
-        });
-        if (!res.ok) throw new Error();
-        status.style.color = 'var(--green)';
-        status.textContent = '✅ Config sauvegardée ! Active au prochain run du cron.';
-    } catch {
-        status.style.color = 'var(--red)';
-        status.textContent = '❌ Erreur — NAS injoignable.';
-    }
-    btn.textContent = '💾 Sauvegarder la configuration';
-    btn.disabled = false;
-    setTimeout(() => status.textContent = '', 5000);
-};
-
-// ===== FILTERS TOGGLE =====
-window.toggleFilters = () => {
-    const panel = document.getElementById('filter-panel');
-    const btn = document.getElementById('filter-toggle-btn');
-    const isOpen = panel.style.display !== 'none';
-    panel.style.display = isOpen ? 'none' : 'block';
-    btn.classList.toggle('active', !isOpen);
-};
-
-// ===== FIREWORKS =====
-window.launchFireworks = () => {
-    const overlay = document.getElementById('fireworks-overlay');
-    overlay.classList.add('show');
-    const canvas = document.getElementById('fireworks-canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const particles = [];
-    const colors = ['#e2001a','#34c759','#ff9f0a','#0a84ff','#ff375f','#ffd60a','#30d158','#ffffff'];
-    for (let i = 0; i < 14; i++) {
-        setTimeout(() => {
-            const x = 80 + Math.random() * (canvas.width - 160);
-            const y = 60 + Math.random() * (canvas.height * 0.55);
-            for (let k = 0; k < 70; k++) {
-                const angle = (Math.PI * 2 / 70) * k;
-                const speed = 2 + Math.random() * 6;
-                particles.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, alpha: 1, color: colors[Math.floor(Math.random()*colors.length)], size: 2+Math.random()*4 });
-            }
-        }, i * 250);
-    }
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.alpha -= 0.011;
-            if (p.alpha <= 0) { particles.splice(i, 1); continue; }
-            ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill(); ctx.restore();
-        }
-        fireworksAnimId = requestAnimationFrame(animate);
-    }
-    animate();
-    setTimeout(() => cancelAnimationFrame(fireworksAnimId), 9000);
-};
-
-window.closeFireworks = () => {
-    document.getElementById('fireworks-overlay').classList.remove('show');
-    cancelAnimationFrame(fireworksAnimId);
-    const ctx = document.getElementById('fireworks-canvas').getContext('2d');
-    ctx.clearRect(0, 0, 9999, 9999);
-};
-
-window.runScraper = async () => {
-    const btn = document.getElementById('run-scraper-btn');
-    const status = document.getElementById('scraper-status');
-    const logBox = document.getElementById('scraper-log-box');
-    const logLines = document.getElementById('scraper-log-lines');
-
-    btn.textContent = '⏳ Lancement en cours...';
-    btn.disabled = true;
-    logLines.innerHTML = '';
-    logBox.style.display = 'block';
-    status.textContent = '';
-
-    try {
-        const res = await fetch(API_URL + '/run-scraper', {
-            method: 'POST',
-            headers: { 'ngrok-skip-browser-warning': 'true' }
-        });
-        if (!res.ok) throw new Error();
-
-        status.style.color = 'var(--text-sub)';
-        status.textContent = "⚙️ Scraper en cours d'exécution...";
-
-        // Attend 2s que le scraper démarre
-        await new Promise(r => setTimeout(r, 2000));
-
-        let offset = 0;
-
-        // Récupère l'offset de départ depuis le serveur
-        const initRes = await fetch(API_URL + '/scraper-logs?offset=0', {
-            headers: { 'ngrok-skip-browser-warning': 'true' }
-        });
-        const initData = await initRes.json();
-        offset = initData.offset; // on ignore les lignes passées, on part de maintenant
-
-        // Poll toutes les 2s
-        const interval = setInterval(async () => {
-            try {
-                const r = await fetch(API_URL + `/scraper-logs?offset=${offset}`, {
-                    headers: { 'ngrok-skip-browser-warning': 'true' }
-                });
-                const data = await r.json();
-
-                data.lines.forEach(line => {
-                    let color = '#e5e5ea';
-                    if (line.includes('ERROR') || line.includes('Erreur') || line.includes('❌')) color = '#ff453a';
-                    else if (line.includes('WARNING')) color = '#ff9f0a';
-                    else if (line.includes('✅') || line.includes('TERMINÉ') || line.includes('connecté')) color = '#30d158';
-                    else if (line.includes('PHASE') || line.includes('DÉMARRAGE')) color = '#0a84ff';
-
-                    const div = document.createElement('div');
-                    div.style.cssText = `color:${color};border-bottom:0.5px solid rgba(255,255,255,0.05);padding-bottom:3px;margin-bottom:3px;`;
-                    div.textContent = line;
-                    logLines.appendChild(div);
-                    logBox.scrollTop = logBox.scrollHeight;
-                });
-
-                offset = data.offset;
-
-                if (data.done) {
-                    clearInterval(interval);
-                    status.style.color = 'var(--green)';
-                    status.textContent = '✅ Terminé ! Tire vers le bas pour voir les nouvelles offres.';
-                    btn.textContent = '🔄 Lancer le scraper maintenant';
-                    btn.disabled = false;
-                    setTimeout(() => status.textContent = '', 10000);
-                }
-            } catch { clearInterval(interval); }
-        }, 2000);
-
-    } catch {
-        status.style.color = 'var(--red)';
-        status.textContent = '❌ Erreur — NAS injoignable.';
-        btn.textContent = '🔄 Lancer le scraper maintenant';
-        btn.disabled = false;
-        logBox.style.display = 'none';
-    }
-};
-
-const MON_PROFIL = `
-Nom : Baptiste Mocydlarz
-Formation : Étudiant ingénieur Génie Mécanique en premiere année à l'École Centrale de Lyon-Saint-Étienne, diplôme prévu en 2028.
-Formations précédentes : Licence Génie Mécanique et Développement Durable (Université d'Artois, 2024-2025), BUT Génie Mécanique et Productique (Université de Lille, 2021-2024).
-Adresse : 10 Allée des Paturelles, 59890 Quesnoy-sur-Deûle
-Email : baptiste.mocydlarz@etu-enise.ec-lyon.fr | Tél : 07 69 14 55 05
-
-Date de stage recherché : 4 mois à partir du 01/09/2026 (Deuxieme année de cycle ingenieur)
-
-Expériences :
-- Stage Responsable de Projet chez OptilogiX.0 (Avril-Juin 2025) : Conception produit publicitaire sur SolidWorks, fabrication (impression 3D, découpe laser), étude d'intégration en chaîne de production.
-- Stage Dessinateur-Projeteur chez ESCOFI (Mars-Juin 2024) : Plans d'exécutions, photomontages photovoltaïques, procédures AutoCAD.
-- Stage Dessinateur-Projeteur chez KEOLIS (Janv-Mars 2023) : Exploitation données, référencement composants AutoCAD, export Excel, repérage terrain.
-
-Projets :
-- Développement d'un système autonome de collecte de déchets avec IA (YOLO, mAP50: 0.80, 30.5ms/image).
-- Conception CAO d'un support complexe en plexiglas sur SolidWorks + industrialisation (découpe laser LightBurn).
-- Reconception d'un système d'étanchéité (norme ATEX), dossiers CAO/FAO sur Inventor et CATIA.
-
-Compétences logiciels : SolidWorks, AutoCAD, Inventor, CATIA, ArtoGreen, MATLAB, NCSIMUL.
-Machines-outils : Fraiseuses, tours conventionnels et CN, imprimante 3D, découpeuse laser.
-Langues : Anglais B2 (TOEIC), Espagnol B1, Allemand A2.
-Centres d'intérêt : Mécanique, réparation smartphones, musique (pratique de plusieurs instruments en orchestre), CAO, course à pied.
-`;
-
-const MODELE_LETTRE = `
-Format de la lettre : professionnelle, 4-5 paragraphes structurés comme suit :
-1. Introduction : poste visé, formation actuelle, disponibilité
-2. Compétences techniques et expériences en lien avec l'offre
-3. Motivation spécifique pour l'entreprise et le poste (adapté à l'offre)
-4. Qualités personnelles + mention de la pratique musicale en orchestre comme illustration de rigueur et travail d'équipe
-5. Formule de politesse et invitation à un entretien (pas de cordialement juste une phrase) 
-
-Style : sérieux, professionnel, humain, sans sur-utilisation d'adjectifs. Tutoiement interdit. Longueur : environ 400-500 mots. Langue : français.
-Commencer par "Madame, Monsieur," sauf si le nom du recruteur est connu.
-Ne pas inventer de compétences non présentes dans le profil.
-
-Voici un exemple de lettre de motivation que j'ai rédigée, tu dois IMPÉRATIVEMENT suivre exactement le même style, la même structure et le même ton :
-
----
-Monsieur Mordacq,
-
-Par la présente, je vous adresse ma candidature pour un stage au sein de votre bureau d'études mécaniques chez SAVIME. Actuellement en troisième année de Licence Génie Mécanique et Développement Durable à l'Université d'Artois, je suis à la recherche d'un stage de 8 à 16 semaines, disponible immédiatement. Ce stage s'inscrit dans la continuité de mon parcours universitaire et pourrait se poursuivre avec une alternance en tant qu'ingénieur, puisque j'intègre l'école centrale de Lyon à la rentrée prochaine.
-
-Titulaire d'un BUT Génie Mécanique et Productique ainsi qu'une licence Genie Mécanique et Developpement Durable, j'ai développé au fil de mes études une solide maîtrise des outils de conception assistée par ordinateur, du dessin industriel, ainsi qu'une compréhension globale des systèmes mécaniques. Mes stages précédents, réalisés chez Keolis et chez Escofi, m'ont permis de travailler sur des projets concrets avec de la modélisation 3D, réalisation de plans d'exécution, relevés techniques, et constitution de dossiers techniques normalisés. J'ai utilisé CATIA, AutoCAD, Inventor et QGIS dans un cadre professionnel, en interaction directe avec des équipes pluridisciplinaires.
-
-Intégrer le bureau d'études SAVIME représente pour moi une réelle opportunité de participer à la conception de solutions de manutention automatisée, sur mesure et à forte valeur ajoutée. Votre expertise dans le développement d'équipements tels que convoyeurs, aligneurs ou doseurs, et votre maîtrise de l'ensemble du cycle projet, du cahier des charges à la mise en service, constituent un environnement idéal pour me perfectionner et contribuer activement à vos projets. Participer à la conception de systèmes complexes, tout en prenant en compte les contraintes de fabrication et d'assemblage, est un défi qui me motive particulièrement.
-
-Je suis rigoureux, autonome, organisé et apprécie particulièrement le travail en équipe. Je suis capable d'interpréter un cahier des charges, de proposer des solutions techniques viables et de formaliser mes idées sous forme de plans ou de modélisations 3D. J'accorde également une grande importance à la qualité des livrables produits, au respect des délais, et à la cohérence des assemblages mécaniques. Je suis prêt à m'adapter à vos outils et à vos méthodes de travail, avec une réelle volonté d'apprendre et de progresser au sein de votre équipe.
-
-Enfin, mon engagement personnel dans la musique en orchestre m'a appris la rigueur, l'écoute et la persévérance. Ces qualités me sont précieuses dans ma manière de travailler, que ce soit en autonomie ou en collaboration avec d'autres services.
-
-Je serais honoré de pouvoir vous rencontrer afin d'échanger sur la manière dont je pourrais contribuer à vos projets. Je vous remercie sincèrement pour l'attention portée à ma candidature, et reste à votre disposition pour tout complément d'information.
-
-Mocydlarz Baptiste
----
-
-Adapte cette lettre à la nouvelle offre en changeant uniquement ce qui est spécifique à l'entreprise et au poste. Garde exactement le même style, la même longueur, la même structure en 5 paragraphes et le même ton.
-`;
-
-document.getElementById('modal-lm-btn').onclick = async () => {
-    const lmContainer = document.getElementById('lm-container');
-    const lmText = document.getElementById('lm-text');
-    lmContainer.style.display = 'block';
-    lmText.textContent = '⏳ Génération en cours...';
-    lmContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    const job = allOffers.find(j => j.job_url === activeJobUrl);
-    if (!job) return;
-
-    try {
-        const response = await fetch(API_URL + '/generate-lm', {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "ngrok-skip-browser-warning": "true"
-            },
-            body: JSON.stringify({
-                prompt: `Tu es un expert en rédaction de lettres de motivation professionnelles en français.
-
-Voici le profil du candidat :
-${MON_PROFIL}
-
-Instructions de format :
-${MODELE_LETTRE}
-
-Voici l'offre de stage pour laquelle il candidate :
-- Titre du poste : ${job.title}
-- Entreprise : ${job.company}
-- Localisation : ${job.location}
-- Source : ${job.site}
-- Description détaillée : ${job.description || "Non spécifiée"}
-
-Génère une lettre de motivation personnalisée et adaptée à cette offre spécifique.
-Ne génère que le corps de la lettre (sans en-tête ni adresse), en commençant directement par la formule d'appel.`
-            })
-        });
-
-        const data = await response.json();
-        console.log("Réponse API:", data);
-        const text = data.content?.[0]?.text || "Erreur lors de la génération.";
-        lmText.textContent = text;
-
-    } catch (err) {
-        lmText.textContent = "❌ Erreur lors de la génération. Vérifie ta connexion.";
-    }
-};
-
-    window.downloadPDF = async () => {
-    const btn = document.getElementById('pdf-btn');
-    const lmText = document.getElementById('lm-text').textContent;
-    const job = allOffers.find(j => j.job_url === activeJobUrl);
-    if (!job || !lmText) return;
-
-    btn.textContent = '⏳...';
-    btn.disabled = true;
-
-    try {
-        const response = await fetch(API_URL + '/generate-lm-pdf', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'ngrok-skip-browser-warning': 'true'
-            },
-            body: JSON.stringify({
-                letter_text: lmText,
-                company: job.company,
-                job_title: job.title
-            })
-        });
-
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `LM_${job.company.replace(/\s+/g, '_')}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-    } catch (err) {
-        alert('❌ Erreur lors de la génération du PDF.');
-    }
-
-    btn.textContent = '⬇️ PDF';
-    btn.disabled = false;
-};
-</script>
 </body>
 </html>
