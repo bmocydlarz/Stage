@@ -65,9 +65,11 @@ function toast(text, undo) {
 }
 
 async function api(path, { post = false, body } = {}) {
+    const token = await auth.currentUser.getIdToken();
     const res = await fetch(API_URL + path, {
         method: post ? 'POST' : 'GET',
         headers: {
+            'Authorization': `Bearer ${token}`,
             'ngrok-skip-browser-warning': 'true',
             ...(body ? { 'Content-Type': 'application/json' } : {})
         },
@@ -277,7 +279,7 @@ function offerHtml(job, tab, i) {
         actions += button('accept', "J'ai été accepté") + button('refuse', "J'ai été refusé");
     } else if (status !== 'accepted') {
         actions += button('apply', "J'ai postulé");
-        actions += button('letter', 'Générer une lettre');
+        if (email === ADMIN_EMAIL) actions += button('letter', 'Générer une lettre');
         actions += button('hide', "Écarter l'offre");
     }
     return `<li class="offer ${open ? 'open' : ''}" data-url="${esc(url)}">
@@ -463,7 +465,7 @@ $('offer-list').addEventListener('touchend', () => {
 $('offer-list').addEventListener('touchcancel', () => { if (swipe) swipe.row.style.transform = ''; swipe = null; });
 
 // ===== ZONES DE RECHERCHE =====
-// Enregistrées dans Firestore : statuses/<email>.zones. Le scraper du NAS devra les lire là.
+// Enregistrées dans Firestore : statuses/<email>.zones. Le scraper du NAS les lit à chaque passage.
 const radiusOptions = selected => [...new Set([...RADII, selected])].sort((a, b) => a - b)
     .map(r => `<option value="${r}" ${r === selected ? 'selected' : ''}>${r} km</option>`).join('');
 $('zone-radius').innerHTML = radiusOptions(DEFAULT_RADIUS);
