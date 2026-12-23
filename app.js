@@ -463,7 +463,7 @@ $('offer-list').addEventListener('touchend', () => {
 $('offer-list').addEventListener('touchcancel', () => { if (swipe) swipe.row.style.transform = ''; swipe = null; });
 
 // ===== ZONES DE RECHERCHE =====
-// Enregistrées dans Firestore : statuses/<email>.zones. Le scraper du NAS devra les lire là.
+// Enregistrées dans Firestore : statuses/<email>.zones. Le scraper du NAS les lit à chaque passage.
 const radiusOptions = selected => [...new Set([...RADII, selected])].sort((a, b) => a - b)
     .map(r => `<option value="${r}" ${r === selected ? 'selected' : ''}>${r} km</option>`).join('');
 $('zone-radius').innerHTML = radiusOptions(DEFAULT_RADIUS);
